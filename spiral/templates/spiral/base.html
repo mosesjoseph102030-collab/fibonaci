@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FiboFlower — The Golden Spiral</title>
+    <style>
+        :root {
+            --bg: #0a1a0a;
+            --surface: #1a2a1a;
+            --text: #d4e4d4;
+            --gold: #d4a017;
+            --green: #2d8a4e;
+            --light: #7ecb8a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Georgia', serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: #0d1a0d;
+            border-bottom: 1px solid #2a3a2a;
+        }
+        .logo {
+            font-size: 1.5rem;
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .nav-links a {
+            color: var(--light);
+            text-decoration: none;
+            margin-left: 1.5rem;
+        }
+        .hero {
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            color: var(--gold);
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+        .hero .subtitle {
+            color: var(--light);
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            font-style: italic;
+        }
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            padding: 2rem;
+        }
+        canvas {
+            border-radius: 16px;
+            box-shadow: 0 0 60px rgba(212, 160, 23, 0.15);
+        }
+        .controls {
+            text-align: center;
+            padding: 1rem;
+        }
+        .controls button {
+            background: var(--gold);
+            color: var(--bg);
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 0 0.5rem;
+            font-family: 'Georgia', serif;
+        }
+        .controls button:hover {
+            background: #e6b422;
+        }
+        .info-panel {
+            max-width: 600px;
+            margin: 2rem auto;
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            border-left: 3px solid var(--gold);
+        }
+        .info-panel h3 {
+            color: var(--gold);
+            margin-bottom: 1rem;
+        }
+        .sequence-display {
+            font-family: 'Courier New', monospace;
+            color: var(--light);
+            word-break: break-all;
+            line-height: 1.8;
+        }
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 2rem;
+            color: #4a5a4a;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'spiral:home' %}" class="logo">🌻 FiboFlower</a>
+        <div class="nav-links">
+            <a href="#about">About φ</a>
+            <a href="#sequence">Sequence</a>
+        </div>
+    </nav>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer>
+        <p>"The golden ratio is the divine proportion — nature's blueprint."</p>
+    </footer>
+</body>
+</html>

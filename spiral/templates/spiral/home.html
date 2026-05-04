@@ -1,0 +1,270 @@
+{% extends 'spiral/base.html' %}
+
+{% block content %}
+<section class="hero">
+    <h1>Fibonacci Spiral</h1>
+    <p class="subtitle">φ = {{ golden_ratio|floatformat:12 }} — The Golden Ratio</p>
+</section>
+
+<div class="canvas-container">
+    <canvas id="spiralCanvas" width="650" height="650"></canvas>
+</div>
+
+<div class="controls">
+    <button onclick="changeSteps(-1)">🌸 Smaller</button>
+    <button onclick="changeSteps(1)">🌼 Grow</button>
+    <button onclick="toggleAnimation()">🎋 {{ animate_text }}</button>
+</div>
+
+<div class="info-panel" id="sequence">
+    <h3>Current Sequence ({{ sequence|length }} terms)</h3>
+    <p class="sequence-display" id="seqDisplay">{{ sequence|join:', ' }}</p>
+</div>
+
+<div class="info-panel" id="about">
+    <h3>About the Golden Ratio (φ)</h3>
+    <p style="line-height:1.8;">
+        The Fibonacci sequence appears everywhere in nature — from sunflower seed arrangements 
+        to galaxy spirals. Each number is the sum of the two before it. As the sequence grows, 
+        the ratio between consecutive numbers approaches φ ≈ 1.618033988749...
+    </p>
+</div>
+
+<script>
+const canvas = document.getElementById('spiralCanvas');
+const ctx = canvas.getContext('2d');
+const seqDisplay = document.getElementById('seqDisplay');
+
+let currentSteps = 8;
+let animating = true;
+let animationId;
+
+// Generate Fibonacci sequence
+function fibonacci(n) {
+    let a = 0, b = 1;
+    let seq = [];
+    for (let i = 0; i < n; i++) {
+        seq.push(a);
+        [a, b] = [b, a + b];
+    }
+    return seq;
+}
+
+// Draw the spiral
+function drawSpiral(n) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Background
+    ctx.fillStyle = '#0a1a0a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    let fib = fibonacci(n);
+    seqDisplay.textContent = fib.join(', ');
+    
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const scale = 3;
+    
+    const colors = ['#2d8a4e', '#3da35d', '#7ecb8a', '#a8e6b0', '#d4a017', '#e6b422'];
+    
+    let x = centerX;
+    let y = centerY;
+    
+    // Draw squares
+    for (let i = 2; i < fib.length; i++) {
+        let size = fib[i] * scale;
+        if (size > canvas.width) size = canvas.width / 2;
+        
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.globalAlpha = 0.2;
+        ctx.strokeStyle = colors[i % colors.length];
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 1.5;
+        
+        let dir = i % 4;
+        
+        ctx.beginPath();
+        if (dir === 0) {
+            ctx.rect(x, y - size, size, size);
+            x += size;
+        } else if (dir === 1) {
+            ctx.rect(x - size, y - size, size, size);
+            y -= size;
+        } else if (dir === 2) {
+            ctx.rect(x - size, y, size, size);
+            x -= size;
+        } else {
+            ctx.rect(x, y, size, size);
+            y += size;
+        }
+        ctx.fill();
+        ctx.stroke();
+    }
+    
+    // Draw golden spiral curve
+    ctx.beginPath();
+    ctx.strokeStyle = '#d4a017';
+    ctx.lineWidth = 2.5;
+    ctx.globalAlpha = 0.9;
+    
+    let cx = centerX, cy = centerY;
+    ctx.moveTo(cx, cy);
+    
+    for (let i = 2; i < fib.length; i++) {
+        let radius = fib[i] * scale;
+        if (radius > canvas.width) radius = canvas.width / 2;
+        
+        let dir = i % 4;
+        
+        ctx.beginPath();
+        if (dir === 0) {
+            ctx.arc(cx + radius, cy, radius, Math.PI, 1.5 * Math.PI);
+            cx += radius;
+        } else if (dir === 1) {
+            ctx.arc(cx, cy - radius, radius, 1.5 * Math.PI, 0);
+            cy -= radius;
+        } else if (dir === 2) {
+            ctx.arc(cx - radius, cy, radius, 0, 0.5 * Math.PI);
+            cx -= radius;
+        } else {
+            ctx.arc(cx, cy + radius, radius, 0.5 * Math.PI, Math.PI);
+            cy += radius;
+        }
+        ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+}
+
+function changeSteps(delta) {
+    currentSteps = Math.max(3, Math.min(15, currentSteps + delta));
+    drawSpiral(currentSteps);
+}
+
+function toggleAnimation() {
+    animating = !animating;
+    if (animating) {
+        animate();
+    } else {
+        clearTimeout(animationId);
+    }
+}
+
+function animate() {
+    if (!animating) return;
+    drawSpiral(currentSteps);
+    currentSteps = currentSteps >= 12 ? 3 : currentSteps + 1;
+    animationId = setTimeout(animate, 800);
+}
+
+// Initial draw
+drawSpiral(currentSteps);
+if (animating) animate();
+</script>
+{% endblock %}
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FiboFlower</title>
+    <style>
+        body {
+            margin: 0;
+            background: #0a1a0a;
+            color: #d4e4d4;
+            font-family: Georgia, serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        h1 {
+            color: #d4a017;
+            font-size: 3rem;
+            margin-top: 3rem;
+        }
+        canvas {
+            border-radius: 12px;
+            margin: 2rem;
+        }
+        button {
+            background: #d4a017;
+            color: #0a1a0a;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 0.5rem;
+        }
+        .sequence {
+            font-family: monospace;
+            color: #7ecb8a;
+            max-width: 600px;
+            text-align: center;
+            margin: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>🌻 FiboFlower</h1>
+    <p style="color:#7ecb8a;">φ = {{ golden_ratio }}</p>
+    
+    <canvas id="spiral" width="600" height="600"></canvas>
+    
+    <div>
+        <button onclick="changeSteps(-1)">Smaller</button>
+        <button onclick="changeSteps(1)">Grow</button>
+    </div>
+    
+    <p class="sequence" id="seq">{{ sequence|join:', ' }}</p>
+    
+    <script>
+        const canvas = document.getElementById('spiral');
+        const ctx = canvas.getContext('2d');
+        let steps = 8;
+        
+        function fib(n) {
+            let a=0, b=1, s=[];
+            for(let i=0; i<n; i++) { s.push(a); [a,b]=[b,a+b]; }
+            return s;
+        }
+        
+        function draw(n) {
+            ctx.fillStyle = '#0a1a0a';
+            ctx.fillRect(0, 0, 600, 600);
+            
+            let f = fib(n);
+            document.getElementById('seq').textContent = f.join(', ');
+            
+            let x=300, y=300, scale=3;
+            const colors = ['#2d8a4e','#3da35d','#7ecb8a','#d4a017','#e6b422'];
+            
+            for(let i=2; i<f.length; i++) {
+                let s = Math.min(f[i]*scale, 300);
+                ctx.fillStyle = colors[i%5];
+                ctx.globalAlpha = 0.2;
+                ctx.strokeStyle = colors[i%5];
+                ctx.globalAlpha = 1;
+                ctx.lineWidth = 1.5;
+                
+                let d = i%4;
+                ctx.beginPath();
+                if(d===0) { ctx.rect(x, y-s, s, s); x+=s; }
+                else if(d===1) { ctx.rect(x-s, y-s, s, s); y-=s; }
+                else if(d===2) { ctx.rect(x-s, y, s, s); x-=s; }
+                else { ctx.rect(x, y, s, s); y+=s; }
+                ctx.fill(); ctx.stroke();
+            }
+        }
+        
+        function changeSteps(d) {
+            steps = Math.max(3, Math.min(12, steps+d));
+            draw(steps);
+        }
+        
+        draw(steps);
+    </script>
+</body>
+</html> -->
